@@ -70,8 +70,8 @@ spring.security.oauth2.resourceserver:
 # ===============================
 #  Application DB Datasource Cofig
 # ===============================
-infra.datasource.app:
-  datasource:
+infra.datasource:
+  qm:
     url: jdbc:mysql://10.14.33.23:3333/dxc_qm
     driverClassName: com.mysql.cj.jdbc.Driver
     username: root

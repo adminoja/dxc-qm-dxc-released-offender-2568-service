@@ -1,4 +1,4 @@
-package th.go.dxc.infra.datasource.db_01;
+package th.go.dxc.infra.datasources.primary;
 
 import javax.persistence.EntityManagerFactory;
 
@@ -11,6 +11,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.JpaVendorAdapter;
@@ -25,16 +26,17 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Configuration
-@EnableJpaRepositories(entityManagerFactoryRef = Db01DataSourceConfig.DATASOURCE_BEAN_NAME
-		+ "EntityManagerFactory", transactionManagerRef = Db01DataSourceConfig.DATASOURCE_BEAN_NAME
-				+ "TransactionManager")
-public class Db01DataSourceConfig {
+@EnableJpaRepositories(
+		entityManagerFactoryRef = PrimaryDataSourceConfig.DATASOURCE_BEAN_NAME + "EntityManagerFactory", 
+		transactionManagerRef = PrimaryDataSourceConfig.DATASOURCE_BEAN_NAME + "TransactionManager")
+public class PrimaryDataSourceConfig {
 	// Configuration Required
-	public final static String DATASOURCE_BEAN_NAME = "db01";
-	public final static String DATASOURCE_PROPERTIES_NAME = "db-01";
+	public final static String DATASOURCE_BEAN_NAME = "primary";
+	public final static String DATASOURCE_PROPERTIES_NAME = "primary";
 	// Derived values
 	public final static String DATASOURCE_PROPERTIES = "app.datasource." + DATASOURCE_PROPERTIES_NAME;
 
+	@Primary
 	@Bean(name = DATASOURCE_BEAN_NAME + "DataSourceProperties")
 	@ConfigurationProperties(DATASOURCE_PROPERTIES + ".jdbc")
 	public DataSourceProperties dataSourceProperties() {
@@ -42,6 +44,7 @@ public class Db01DataSourceConfig {
 		return new DataSourceProperties();
 	}
 
+	@Primary
 	@Bean(name = DATASOURCE_BEAN_NAME + "HikariDataSource")
 	@ConfigurationProperties(DATASOURCE_PROPERTIES + ".hikari")
 	public HikariDataSource hikariDataSource() {
@@ -49,6 +52,7 @@ public class Db01DataSourceConfig {
 		return dataSourceProperties().initializeDataSourceBuilder().type(HikariDataSource.class).build();
 	}
 
+	@Primary
 	@Bean(name = DATASOURCE_BEAN_NAME + "JpaProperties")
 	@ConfigurationProperties(DATASOURCE_PROPERTIES + ".jpa")
 	public JpaProperties jpaProperties() {
@@ -56,6 +60,7 @@ public class Db01DataSourceConfig {
 		return new JpaProperties();
 	}
 
+	@Primary
 	@Bean(name = DATASOURCE_BEAN_NAME + "EntityManagerFactory")
 	public LocalContainerEntityManagerFactoryBean entityManagerFactory(EntityManagerFactoryBuilder builder,
 			@Qualifier(DATASOURCE_BEAN_NAME + "HikariDataSource") HikariDataSource dataSource,
@@ -72,12 +77,13 @@ public class Db01DataSourceConfig {
 		log.info("{}JPA Properties: {}", DATASOURCE_BEAN_NAME,
 				(jpaProperties == null ? null : jpaProperties.getProperties()));
 		LocalContainerEntityManagerFactoryBean emf = builder.dataSource(dataSource)
-				.packages(Db01DataSourceConfig.class.getPackageName())
+				.packages(PrimaryDataSourceConfig.class.getPackageName())
 				.persistenceUnit(DATASOURCE_BEAN_NAME + "PersistenceUnit").properties(jpaProperties.getProperties())
 				.build();
 		return emf;
 	}
 
+	@Primary
 	@Bean(name = DATASOURCE_BEAN_NAME + "TransactionManager")
 	public PlatformTransactionManager transactionManager(
 			ObjectProvider<TransactionManagerCustomizers> transactionManagerCustomizers,
@@ -88,6 +94,7 @@ public class Db01DataSourceConfig {
 		return transactionManager;
 	}
 
+	@Primary
 	@Bean(name = DATASOURCE_BEAN_NAME + "JpaVendorAdapter")
 	public JpaVendorAdapter jpaVendorAdapter(
 			@Qualifier(DATASOURCE_BEAN_NAME + "JpaProperties") JpaProperties jpaProperties) {
