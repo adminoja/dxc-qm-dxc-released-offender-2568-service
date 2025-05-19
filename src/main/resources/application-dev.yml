@@ -70,7 +70,22 @@ spring.security.oauth2.resourceserver:
 # ===============================
 #  Application DB Datasource Cofig
 # ===============================
-
+infra.datasource.app:
+  datasource:
+    url: jdbc:mysql://10.14.33.23:3333/dxc_qm
+    driverClassName: com.mysql.cj.jdbc.Driver
+    username: root
+    password: mflv[1234
+  # JPA Setting
+  jpa:
+    show-sql: false # for debug
+    database-platform: org.hibernate.dialect.H2Dialect
+    properties:
+      # DDL Auto Properties (database)
+      javax.persistence.schema-generation.database.action: none
+      # Naming Convention Properties      
+      hibernate.physical_naming_strategy: org.springframework.boot.orm.jpa.hibernate.SpringPhysicalNamingStrategy
+      hibernate.dialect: org.hibernate.dialect.MySQL57InnoDBDialect
 
    
 #==================
