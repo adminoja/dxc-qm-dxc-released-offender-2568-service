@@ -1,6 +1,7 @@
 package th.go.dxc.app.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -36,7 +37,7 @@ public class ReleasedOffender2568 {
 	@Schema(description = "")
 	private String releaseDetail;
 	@Schema(description = "")
-	private LocalDate importDate;
+	private LocalDateTime importDate;
 	@Schema(description = "")
 	private String dataSource;
 	

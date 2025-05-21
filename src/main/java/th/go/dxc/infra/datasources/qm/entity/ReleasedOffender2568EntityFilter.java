@@ -1,12 +1,13 @@
 package th.go.dxc.infra.datasources.qm.entity;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import lombok.Data;
 
 @Data
 public class ReleasedOffender2568EntityFilter {
-	private Integer id;
+	private Long id;
 	private LocalDate releaseDate;
 	private String departmentName;
 	private String undecidedCaseId;
@@ -17,6 +18,6 @@ public class ReleasedOffender2568EntityFilter {
 	private String firstName;
 	private String lastName;
 	private String releaseDetail;
-	private LocalDate importDate;
+	private LocalDateTime importDate;
 	private String dataSource;
 }

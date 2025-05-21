@@ -70,22 +70,33 @@ spring.security.oauth2.resourceserver:
 # ===============================
 #  Application DB Datasource Cofig
 # ===============================
-infra.datasource:
-  qm:
+infra.datasource.qm:
+   jdbc:
     url: jdbc:mysql://10.14.33.23:3333/dxc_qm
     driverClassName: com.mysql.cj.jdbc.Driver
     username: root
     password: mflv[1234
-  # JPA Setting
-  jpa:
-    show-sql: false # for debug
-    database-platform: org.hibernate.dialect.H2Dialect
-    properties:
-      # DDL Auto Properties (database)
-      javax.persistence.schema-generation.database.action: none
-      # Naming Convention Properties      
-      hibernate.physical_naming_strategy: org.springframework.boot.orm.jpa.hibernate.SpringPhysicalNamingStrategy
-      hibernate.dialect: org.hibernate.dialect.MySQL57InnoDBDialect
+   hikari:
+      minimum-idle: 2 #minimum number of idle connections maintained by HikariCP in a connection pool
+      maximum-pool-size: 3 #maximum pool size
+   jpa:
+      show-sql: true # Attention Required!!
+      database-platform: org.hibernate.dialect.MySQL8Dialect
+      open-in-view: true  # have the same EntityManager until the web request is finished
+      properties:
+         hibernate.dialect: org.hibernate.dialect.MySQL8Dialect
+         # hibernate.ddl-auto: none
+         # Naming Convention Properties      
+         hibernate.physical_naming_strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+         hibernate.implicit_naming_strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyLegacyJpaImpl
+         # hibernate.hbm2ddl.import_files: sql/dxc_sam_db/dxc_user_search_log_v1-insert.sql # Attention Required!!
+         # DDL Auto Properties (database)
+         javax.persistence.schema-generation.database.action: none # Attention Required!!
+         # Extra config
+         javax.persistence.schema-generation.scripts.action: none # Attention Required!!
+   #      javax.persistence.schema-generation.scripts.create-target: sqls/create-schema.sql # Attention Required!!
+   #      javax.persistence.schema-generation.scripts.drop-target: sqls/drop-schema.sql # Attention Required!!
+
 
    
 #==================
@@ -101,7 +112,7 @@ app.datasource.primary:
     minimum-idle: 2 #minimum number of idle connections maintained by HikariCP in a connection pool
     maximum-pool-size: 10 #maximum pool size
   jpa:
-    show-sql: true # Attention Required!!
+    show-sql: false # Attention Required!!
     database-platform: org.hibernate.dialect.H2Dialect
     open-in-view: true  # have the same EntityManager until the web request is finished
     properties:

@@ -17,8 +17,8 @@ import th.go.dxc.app.service.ReleasedOffender2568ServiceJpaImpl;
 import th.go.dxc.app.util.ReleasedOffender2568ServiceJpaImplMapper;
 import th.go.dxc.infra.datasources.qm.repository.ReleasedOffender2568Repository;
 import th.go.dxc.share.commons.util.ObjectMapperService;
-//import th.go.dxc.share.security.service.SecurityService;
-//import th.go.dxc.share.security.service.SecurityServiceJwtImpl;
+import th.go.dxc.share.security.service.SecurityService;
+import th.go.dxc.share.security.service.SecurityServiceJwtImpl;
 
 @Profile("prd")
 @Configuration
@@ -37,10 +37,10 @@ public class PrdAppConfig {
 		return new DefaultMapperFactory.Builder().build();
 	}
 	
-//	@Bean
-//	public SecurityService securityService() {
-//		return new SecurityServiceJwtImpl();
-//	}
+	@Bean
+	public SecurityService securityService() {
+		return new SecurityServiceJwtImpl();
+	}
 	
 	@Bean
 	public ReleasedOffender2568Service releasedOffender2568Service(ObjectMapperService mapperService, ReleasedOffender2568ServiceJpaImplMapper mapper
