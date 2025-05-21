@@ -1,4 +1,4 @@
-package th.go.dxc.infra.datasources.qm.config;
+package th.go.dxc.infra.datasources.qm;
 
 import javax.persistence.EntityManagerFactory;
 

@@ -12,6 +12,10 @@ import lombok.extern.slf4j.Slf4j;
 import ma.glasnost.orika.MapperFacade;
 import ma.glasnost.orika.MapperFactory;
 import ma.glasnost.orika.impl.DefaultMapperFactory;
+import th.go.dxc.app.service.ReleasedOffender2568Service;
+import th.go.dxc.app.service.ReleasedOffender2568ServiceJpaImpl;
+import th.go.dxc.app.util.ReleasedOffender2568ServiceJpaImplMapper;
+import th.go.dxc.infra.datasources.qm.repository.ReleasedOffender2568Repository;
 import th.go.dxc.share.commons.util.ObjectMapperService;
 //import th.go.dxc.share.security.service.SecurityService;
 //import th.go.dxc.share.security.service.SecurityServiceJwtImpl;
@@ -38,4 +42,10 @@ public class DevAppConfig {
 //		return new SecurityServiceJwtImpl();
 //	}
 
+	@Bean
+	public ReleasedOffender2568Service releasedOffender2568Service(ObjectMapperService mapperService, ReleasedOffender2568ServiceJpaImplMapper mapper
+			,ReleasedOffender2568Repository repository) {
+		return new ReleasedOffender2568ServiceJpaImpl(mapperService, mapper, repository);
+	}
+	
 }

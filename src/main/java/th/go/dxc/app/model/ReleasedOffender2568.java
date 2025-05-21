@@ -1,5 +1,6 @@
 package th.go.dxc.app.model;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -13,9 +14,9 @@ import lombok.NoArgsConstructor;
 @Data
 public class ReleasedOffender2568 {
 	@Schema(description = "")
-	private String id;
+	private Integer id;
 	@Schema(description = "")
-	private Date releaseDate;
+	private LocalDate releaseDate;
 	@Schema(description = "")
 	private String departmentName;
 	@Schema(description = "")
@@ -35,7 +36,8 @@ public class ReleasedOffender2568 {
 	@Schema(description = "")
 	private String releaseDetail;
 	@Schema(description = "")
-	private Date importDate;
+	private LocalDate importDate;
 	@Schema(description = "")
 	private String dataSource;
+	
 }

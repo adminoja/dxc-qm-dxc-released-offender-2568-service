@@ -1,13 +1,18 @@
 package th.go.dxc.infra.datasources.qm.entity;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+
+import org.springframework.format.annotation.DateTimeFormat;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,15 +22,16 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 @Entity
-@Table(name = "released")
+@Table(name = ReleasedOffender2568Entity.ENTITY_TABLE_NAME)
 public class ReleasedOffender2568Entity {
+	public static final String ENTITY_TABLE_NAME = "released_new";
+	
 	@Id
 	@Column(name = "id")
-	private String id;
+	private Integer id;
 
 	@Column(name = "release_date")
-	@Temporal(TemporalType.DATE)
-	private Date releaseDate;
+	private LocalDate releaseDate;
 
 	@Column(name = "department_name")
 	private String departmentName;
@@ -55,9 +61,8 @@ public class ReleasedOffender2568Entity {
 	private String releaseDetail;
 
 	@Column(name = "import_date")
-	@Temporal(TemporalType.DATE)
-	private Date importDate;
-
+	private LocalDate importDate;
+	
 	@Column(name = "data_source")
 	private String dataSource;
 }
