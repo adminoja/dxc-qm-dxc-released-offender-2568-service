@@ -1,4 +1,4 @@
-package th.go.dxc.infra.datasources.primary;
+package th.go.dxc.infra.datasources.log;
 
 import javax.persistence.EntityManagerFactory;
 
@@ -27,14 +27,14 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Configuration
 @EnableJpaRepositories(
-		entityManagerFactoryRef = PrimaryDataSourceConfig.DATASOURCE_BEAN_NAME + "EntityManagerFactory", 
-		transactionManagerRef = PrimaryDataSourceConfig.DATASOURCE_BEAN_NAME + "TransactionManager")
-public class PrimaryDataSourceConfig {
+		entityManagerFactoryRef = LogDataSourceConfig.DATASOURCE_BEAN_NAME + "EntityManagerFactory", 
+		transactionManagerRef = LogDataSourceConfig.DATASOURCE_BEAN_NAME + "TransactionManager")
+public class LogDataSourceConfig {
 	// Configuration Required
-	public final static String DATASOURCE_BEAN_NAME = "primary";
-	public final static String DATASOURCE_PROPERTIES_NAME = "primary";
+	public final static String DATASOURCE_BEAN_NAME = "log";
+	public final static String DATASOURCE_PROPERTIES_NAME = "log";
 	// Derived values
-	public final static String DATASOURCE_PROPERTIES = "app.datasource." + DATASOURCE_PROPERTIES_NAME;
+	public final static String DATASOURCE_PROPERTIES = "infra.datasource." + DATASOURCE_PROPERTIES_NAME;
 
 	@Primary
 	@Bean(name = DATASOURCE_BEAN_NAME + "DataSourceProperties")
@@ -77,7 +77,7 @@ public class PrimaryDataSourceConfig {
 		log.info("{}JPA Properties: {}", DATASOURCE_BEAN_NAME,
 				(jpaProperties == null ? null : jpaProperties.getProperties()));
 		LocalContainerEntityManagerFactoryBean emf = builder.dataSource(dataSource)
-				.packages(PrimaryDataSourceConfig.class.getPackageName())
+				.packages(LogDataSourceConfig.class.getPackageName())
 				.persistenceUnit(DATASOURCE_BEAN_NAME + "PersistenceUnit").properties(jpaProperties.getProperties())
 				.build();
 		return emf;

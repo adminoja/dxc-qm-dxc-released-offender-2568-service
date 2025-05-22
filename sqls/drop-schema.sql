@@ -55,3 +55,5 @@ drop sequence if exists hibernate_sequence;
 drop table if exists released_new CASCADE ;
 drop table if exists released_new CASCADE ;
 drop table if exists released_new CASCADE ;
+drop table if exists released_new CASCADE ;
+drop table if exists released_new CASCADE ;
