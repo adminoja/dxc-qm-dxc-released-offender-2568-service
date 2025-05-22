@@ -52,3 +52,14 @@ build-and-push-docker-image:
   - docker push $DOCKER_IMAGE_URL:latest
   only: 
    - tags
+
+snyk_security_scan:
+  image: node:20
+  stage: snyk
+  script:
+    - npm install -g snyk
+    - snyk auth "${SNYK_TOKEN}"
+    - snyk test
+  only:
+    - main
+    - merge_requests
