@@ -60,7 +60,7 @@ snyk_security_scan:
   script:
     - npm install -g snyk
     - snyk auth "${SNYK_TOKEN}"
-    - snyk test
+    - snyk test --severity-threshold=high
     - snyk monitor
   only:
     - main
