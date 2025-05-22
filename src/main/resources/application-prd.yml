@@ -85,6 +85,15 @@ infra.datasource.qm:
    #      javax.persistence.schema-generation.scripts.create-target: sqls/create-schema.sql # Attention Required!!
    #      javax.persistence.schema-generation.scripts.drop-target: sqls/drop-schema.sql # Attention Required!!
 
+# ===============================
+## Config Connector Service Djop
+# ===============================
+infra:
+  connector:
+    djop-admin-api:
+      base_url: "https://admin.djop.go.th"
+      authorization: "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NDA1NTIzNTMsImV4cCI6MTc3MjEwOTk1MywiQVBJX0tFWV9OQU1FIjoiRFhDIn0.t7LktGO297-jjDEw81-qhNusykRpzUi_tac5YVlWt4o"
+      #อายุใช้งาน token เป็นระยะเวลา 1 ปี วันที่ 26-02-68 จะหมดอายุ 26-02-69
 
 #==================
 # DXC Primary Data Source

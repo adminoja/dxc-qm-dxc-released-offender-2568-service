@@ -15,6 +15,9 @@ import ma.glasnost.orika.impl.DefaultMapperFactory;
 import th.go.dxc.app.service.ReleasedOffender2568Service;
 import th.go.dxc.app.service.ReleasedOffender2568ServiceJpaImpl;
 import th.go.dxc.app.util.ReleasedOffender2568ServiceJpaImplMapper;
+import th.go.dxc.infra.connector.djopadminapi.config.DjopAdminApiConfigurationProperties;
+import th.go.dxc.infra.connector.djopadminapi.service.CmtrApiService;
+import th.go.dxc.infra.connector.djopadminapi.service.CmtrApiServiceWebClientImpl;
 import th.go.dxc.infra.datasources.qm.repository.ReleasedOffender2568Repository;
 import th.go.dxc.share.commons.util.ObjectMapperService;
 import th.go.dxc.share.security.service.SecurityService;
@@ -48,4 +51,8 @@ public class DevAppConfig {
 		return new ReleasedOffender2568ServiceJpaImpl(mapperService, mapper, repository);
 	}
 	
+	@Bean
+	public CmtrApiService cmtrApiService(WebClient.Builder webClientBuilder, DjopAdminApiConfigurationProperties properties) {
+		return new CmtrApiServiceWebClientImpl(webClientBuilder, properties);
+	}
 }
