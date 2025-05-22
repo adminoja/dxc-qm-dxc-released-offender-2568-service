@@ -3,6 +3,7 @@ image: adoptopenjdk/maven-openjdk11-openj9
 stages:
   - package-and-deploy-jar
   - build-and-push-docker-image
+  # - snyk
 
 variables:
   # This will suppress any download for dependencies and plugins or upload messages which would clutter the console log.
@@ -52,3 +53,17 @@ build-and-push-docker-image:
   - docker push $DOCKER_IMAGE_URL:latest
   only: 
    - tags
+
+# snyk_security_scan:
+#   image: node:20
+#   stage: snyk
+#   before_script:
+#     - apt-get update && apt-get install -y maven
+#     - npm install -g snyk
+#     - snyk auth "$SNYK_TOKEN"
+#   script:
+#     - snyk test --severity-threshold=high
+#     - snyk monitor
+#   only:
+#     - master
+#     - merge_requests
