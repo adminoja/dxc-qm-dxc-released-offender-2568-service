@@ -60,11 +60,10 @@ snyk_security_scan:
   before_script:
     - apt-get update && apt-get install -y maven
     - npm install -g snyk
-    - chmod +x ./mvnw
   script:
     - snyk auth "${SNYK_TOKEN}"
-    - snyk test --file=pom.xml --severity-threshold=high
-    - snyk monitor --file=pom.xml
+    - snyk test --file=pom.xml --severity-threshold=high --maven-aggregate-project
+    - snyk monitor --file=pom.xml --maven-aggregate-project
   only:
     - master
     - merge_requests
