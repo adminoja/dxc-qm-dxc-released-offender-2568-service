@@ -55,7 +55,7 @@ build-and-push-docker-image:
    - tags
 
 snyk_security_scan:
-  image: node:20
+  image: maven:3.8.7-openjdk-11
   stage: snyk
   script:
     - chmod +x ./mvnw
