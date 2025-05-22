@@ -58,9 +58,11 @@ snyk_security_scan:
   image: node:20
   stage: snyk
   script:
+    - chmod +x ./mvnw
     - npm install -g snyk
     - snyk auth "${SNYK_TOKEN}"
     - snyk test --severity-threshold=high
     - snyk monitor
   only:
-    - branches
+    - master
+    - merge_requests
