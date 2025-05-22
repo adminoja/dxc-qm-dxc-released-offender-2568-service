@@ -63,5 +63,4 @@ snyk_security_scan:
     - snyk test --severity-threshold=high
     - snyk monitor
   only:
-    - main
-    - merge_requests
+    - branches
