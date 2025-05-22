@@ -59,6 +59,7 @@ snyk_security_scan:
   stage: snyk
   before_script:
     - apt-get update && apt-get install -y maven
+    - npm install -g snyk
   script:
     - snyk auth "${SNYK_TOKEN}"
     - snyk test --all-projects --maven-aggregate-project --severity-threshold=high
