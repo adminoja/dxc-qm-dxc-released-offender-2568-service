@@ -47,8 +47,8 @@ public class PrdAppConfig {
 	
 	@Bean
 	public ReleasedOffender2568Service releasedOffender2568Service(ObjectMapperService mapperService, ReleasedOffender2568ServiceJpaImplMapper mapper
-			,ReleasedOffender2568Repository repository) {
-		return new ReleasedOffender2568ServiceJpaImpl(mapperService, mapper, repository);
+			,ReleasedOffender2568Repository repository, CmtrApiService service, MapperFacade mapperFacade) {
+		return new ReleasedOffender2568ServiceJpaImpl(mapperService, mapper, repository, service, mapperFacade);
 	}
 	
 	@Bean

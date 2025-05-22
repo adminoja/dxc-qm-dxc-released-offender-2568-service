@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -59,10 +60,10 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 	}
 
 	@Override
-	public JuvenileDetailResponse[] findJuvenileDetail(RequesterDetails idCardNo) {
-		LOGGER.debug("idCardNo = "+idCardNo);
+	public JuvenileDetailResponse[] findJuvenileDetail(RequesterDetails requesterDetails) {
+		LOGGER.debug("idCardNo = "+requesterDetails.getIdCardNo());
 //		idCardNo = "1479900259020";
-		idCardNo.setIdCardNo("1479900259020");
+//		idCardNo.setIdCardNo("1479900259020");
 //		GetJuvenileOffenderInfoByIdCardNoRequest request = mapper.mapGetJuvenileOffenderInfoByIdCardNoRequest(idCardNo);
 //		String requestXml = null;
 //		try {
@@ -78,13 +79,13 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 		
 		String dataSetId = "djop-juvenile-offender-new";
 		String functionName = "getJuvenileDetail";
-		String paramepers = "idCardNo=" + idCardNo;
+		String paramepers = "idCardNo=" + requesterDetails.getIdCardNo();
 //		logClientSent(dataSetId, functionName, paramepers, serviceUrl);
 	
 		
 		JuvenileDetailResponse[] juvenileDetailResponse = webClient
 			.get()
-			.uri(CMTR_API_URL_JUVENILE_DETAIL+idCardNo)
+			.uri(CMTR_API_URL_JUVENILE_DETAIL+requesterDetails.getIdCardNo())
 			.retrieve()
 			//----- check error from class project
 //			.onStatus(HttpStatus::is4xxClientError, reponse -> mapper.mapClientException(reponse))
@@ -120,23 +121,33 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 //		Integer size = (juvenileDetailResponse != null ? juvenileDetailResponse.length : 0);
 //		logClientReceive(comment, size, HttpStatus.OK);
 		
-		System.out.println("juvenileDetailResponse = " + juvenileDetailResponse);
-		log.info("juvenileDetailResponse = " + juvenileDetailResponse);
+//		log.info("juvenileDetailResponse = " + juvenileDetailResponse);
 //		findCaseDetail(cmstJuvenileRef);
 		return juvenileDetailResponse;
 	}
 	
 	@Override
-	public CaseDetailResponse[] findCaseDetail(RequesterDetails cmstJuvenileRef) {
-		LOGGER.debug("cmstJuvenileRef = "+cmstJuvenileRef);
+	public CaseDetailResponse[] findCaseDetail(RequesterDetails requesterDetails) {
+		LOGGER.debug("requesterDetails = "+requesterDetails.getCmstJuvenileRef());
 //		cmstJuvenileRef = "209614";
 		CaseDetailResponse[] caseDetailResponse = webClient
 			.get()
-			.uri(CMTR_API_URL_CASE_DETAIL+cmstJuvenileRef)
+			.uri(CMTR_API_URL_CASE_DETAIL+requesterDetails.getCmstJuvenileRef())
 			.retrieve()
 //			.onStatus(HttpStatus::is4xxClientError, reponse -> mapper.mapClientException(reponse))
 //			.onStatus(HttpStatus::is5xxServerError, reponse -> mapper.mapServerException(reponse))
+			
+			.onStatus(HttpStatus::is4xxClientError, response -> {
+		        if (response.statusCode() == HttpStatus.NOT_FOUND) {
+		            log.warn("Case detail not found for id {}", requesterDetails.getCmstJuvenileRef());
+		        }
+		        return Mono.error(new RuntimeException("Client error: " + response.statusCode()));
+		    })
 			.bodyToMono(CaseDetailResponse[].class)
+			.onErrorResume(WebClientResponseException.class, e -> {
+		        log.error("Error calling case detail API: {}", e.getMessage());
+		        return Mono.just(new CaseDetailResponse[0]); // ✅ คืน array ว่าง
+		    })
 			.block();
 		
 		return caseDetailResponse;
