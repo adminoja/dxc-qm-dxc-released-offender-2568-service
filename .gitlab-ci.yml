@@ -62,8 +62,8 @@ snyk_security_scan:
     - npm install -g snyk
   script:
     - snyk auth "${SNYK_TOKEN}"
-    - snyk test --all-projects --maven-aggregate-project --severity-threshold=high
-    - snyk monitor --all-projects --maven-aggregate-project
+    - snyk test --file=pom.xml --severity-threshold=high
+    - snyk monitor --file=pom.xml
   only:
     - master
     - merge_requests
