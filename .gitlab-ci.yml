@@ -55,15 +55,15 @@ build-and-push-docker-image:
    - tags
 
 snyk_security_scan:
-  image: node:20-bullseye
   stage: snyk
+  image: node:20
   before_script:
     - apt-get update && apt-get install -y maven
     - npm install -g snyk
-  script:
     - snyk auth "${SNYK_TOKEN}"
-    - snyk test --file=pom.xml --severity-threshold=high --maven-aggregate-project
-    - snyk monitor --file=pom.xml --maven-aggregate-project
+  script:
+    - snyk test --file=pom.xml --severity-threshold=high --command=mvn
+    - snyk monitor --file=pom.xml --command=mvn
   only:
     - master
     - merge_requests
