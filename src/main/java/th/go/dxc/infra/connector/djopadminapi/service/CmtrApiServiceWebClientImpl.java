@@ -160,8 +160,8 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 	private void logClientSent(String dataSetId, String functionName, String parameters, String uri) {
 		if (clientSentLogRepository != null) {
 			ClientSentLogEntity entity = mapper.mapClientSentLogEntity(dataSetId, functionName, parameters, uri);
-//			log.info("ClientSentLogEntity = " + entity);
-			clientSentLogRepository.save(entity); // sava
+			log.info("ClientSentLogEntity = " + entity);
+//			clientSentLogRepository.save(entity); // sava
 		} else {
 			log.warn("clientSentLogRepository not initialize skip saving logClientSent");
 		}

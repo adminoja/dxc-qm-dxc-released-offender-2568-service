@@ -7,7 +7,7 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import lombok.extern.slf4j.Slf4j;
-//import th.go.dxc.share.security.service.ServerLogInterceptor;
+import th.go.dxc.share.security.service.ServerLogInterceptor;
 
 @Profile("stg")
 @Configuration
@@ -19,14 +19,14 @@ public class StgWebConfig implements WebMvcConfigurer{
 		log.info("Init {}",this.getClass().getName());
 	}
 
-//	@Autowired
-//	private ServerLogInterceptor serverLogInterceptor;
-//	
-//	@Override
-//	public void addInterceptors(InterceptorRegistry registry) {
-//		registry.addInterceptor(serverLogInterceptor).addPathPatterns("/api/**");
-//		WebMvcConfigurer.super.addInterceptors(registry);
-//	}
+	@Autowired
+	private ServerLogInterceptor serverLogInterceptor;
+	
+	@Override
+	public void addInterceptors(InterceptorRegistry registry) {
+		registry.addInterceptor(serverLogInterceptor).addPathPatterns("/api/**");
+		WebMvcConfigurer.super.addInterceptors(registry);
+	}
 
 
 }
