@@ -25,6 +25,9 @@ import th.go.dxc.infra.connector.djopadminapi.config.DjopAdminApiConfigurationPr
 import th.go.dxc.infra.connector.djopadminapi.model.request.RequesterDetails;
 import th.go.dxc.infra.connector.djopadminapi.model.response.CaseDetailResponse;
 import th.go.dxc.infra.connector.djopadminapi.model.response.JuvenileDetailResponse;
+import th.go.dxc.infra.connector.djopadminapi.util.CmtrApiServiceMapper;
+import th.go.dxc.infra.datasources.log.entity.ClientSentLogEntity;
+import th.go.dxc.infra.datasources.log.repository.ClientSentLogRepository;
 
 @Slf4j
 public class CmtrApiServiceWebClientImpl implements CmtrApiService {
@@ -32,20 +35,21 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 	private final static String CMTR_API_URL_JUVENILE_DETAIL = "/cmtr-api/api/getJuvenileDetail/";
 	private final static String CMTR_API_URL_CASE_DETAIL = "/cmtr-api/api/getCaseDetail/";
 	private final WebClient webClient;
-//	private final CmtrApiServiceMapper mapper;
+	private final CmtrApiServiceMapper mapper;
 	private final String serviceUrl;
-//	private ClientSentLogRepository clientSentLogRepository;
+	private final ClientSentLogRepository clientSentLogRepository;
 //	private ClientReceiveLogRepository clientReceiveLogRepository;
 	
 	@Autowired
 	public CmtrApiServiceWebClientImpl(WebClient.Builder webClientBuilder
-//			, CmtrApiServiceMapper mapper
-			,DjopAdminApiConfigurationProperties properties
-//			, ClientSentLogRepository clientSentLogRepository, ClientReceiveLogRepository clientReceiveLogRepository
+			, CmtrApiServiceMapper mapper
+			, DjopAdminApiConfigurationProperties properties
+			, ClientSentLogRepository clientSentLogRepository
+//			, ClientReceiveLogRepository clientReceiveLogRepository
 			) {
 		super();
-//		this.mapper = mapper;
-//		this.clientSentLogRepository = clientSentLogRepository;
+		this.mapper = mapper;
+		this.clientSentLogRepository = clientSentLogRepository;
 //		this.clientReceiveLogRepository = clientReceiveLogRepository;
 		this.serviceUrl = properties.getBaseUrl() + CMTR_API_URL_JUVENILE_DETAIL;
 		HttpClient httpClient = HttpClient
@@ -80,7 +84,7 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 		String dataSetId = "djop-juvenile-offender-new";
 		String functionName = "getJuvenileDetail";
 		String paramepers = "idCardNo=" + requesterDetails.getIdCardNo();
-//		logClientSent(dataSetId, functionName, paramepers, serviceUrl);
+		logClientSent(dataSetId, functionName, paramepers, serviceUrl);
 	
 		
 		JuvenileDetailResponse[] juvenileDetailResponse = webClient
@@ -152,17 +156,17 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 		
 		return caseDetailResponse;
 	}
-//	
-//	private void logClientSent(String dataSetId, String functionName, String parameters, String uri) {
-//		if (clientSentLogRepository != null) {
-//			ClientSentLogEntity entity = mapper.mapClientSentLogEntity(dataSetId, functionName, parameters, uri);
-////			log.info("ClientSentLogEntity = " + entity);
-//			clientSentLogRepository.save(entity);
-//		} else {
-//			log.warn("clientSentLogRepository not initialize skip saving logClientSent");
-//		}
-//	}
-//
+	
+	private void logClientSent(String dataSetId, String functionName, String parameters, String uri) {
+		if (clientSentLogRepository != null) {
+			ClientSentLogEntity entity = mapper.mapClientSentLogEntity(dataSetId, functionName, parameters, uri);
+//			log.info("ClientSentLogEntity = " + entity);
+			clientSentLogRepository.save(entity); // sava
+		} else {
+			log.warn("clientSentLogRepository not initialize skip saving logClientSent");
+		}
+	}
+
 //	private void logClientReceive(String comment, Integer dataSize, HttpStatus status) {
 //		if (clientReceiveLogRepository != null) {
 //			ClientReceiveLogEntity entity = mapper.mapClientReceiveLogEntity(comment, dataSize, status);

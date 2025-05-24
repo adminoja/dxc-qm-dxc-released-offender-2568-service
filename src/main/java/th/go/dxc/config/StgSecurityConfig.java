@@ -54,12 +54,11 @@ public class StgSecurityConfig extends WebSecurityConfigurerAdapter {
 		.authorizeRequests(authz -> 
 			authz
 			.antMatchers("/api/**").hasRole(DxcUserStatusType.ACCOUNT_ACTIVE.name())
-//			.antMatchers("/api/**").authenticated()
+			.antMatchers("/api/**").authenticated()
 			.anyRequest().permitAll()
 		)
 		.oauth2ResourceServer(oauth2 -> oauth2
 				.jwt()
-				.jwtAuthenticationConverter(new DxcJwtAuthenticationConverter())
 				);
 	}
 }

@@ -18,6 +18,8 @@ import th.go.dxc.app.util.ReleasedOffender2568ServiceJpaImplMapper;
 import th.go.dxc.infra.connector.djopadminapi.config.DjopAdminApiConfigurationProperties;
 import th.go.dxc.infra.connector.djopadminapi.service.CmtrApiService;
 import th.go.dxc.infra.connector.djopadminapi.service.CmtrApiServiceWebClientImpl;
+import th.go.dxc.infra.connector.djopadminapi.util.CmtrApiServiceMapper;
+import th.go.dxc.infra.datasources.log.repository.ClientSentLogRepository;
 import th.go.dxc.infra.datasources.qm.repository.ReleasedOffender2568Repository;
 import th.go.dxc.share.commons.util.ObjectMapperService;
 import th.go.dxc.share.security.service.SecurityService;
@@ -52,7 +54,8 @@ public class DevAppConfig {
 	}
 	
 	@Bean
-	public CmtrApiService cmtrApiService(WebClient.Builder webClientBuilder, DjopAdminApiConfigurationProperties properties) {
-		return new CmtrApiServiceWebClientImpl(webClientBuilder, properties);
+	public CmtrApiService cmtrApiService(WebClient.Builder webClientBuilder, CmtrApiServiceMapper mapper, DjopAdminApiConfigurationProperties properties
+			, ClientSentLogRepository clientSentLogRepository) {
+		return new CmtrApiServiceWebClientImpl(webClientBuilder, mapper, properties, clientSentLogRepository);
 	}
 }
