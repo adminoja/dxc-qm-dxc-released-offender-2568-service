@@ -31,8 +31,9 @@ public class ServerLogInterceptor implements HandlerInterceptor {
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
 		log.debug("preHandle");
 		ServerReceiveLogEntity logEntity = mapper.mapServerReceiveLogEntity(request);
-		log.debug("Saving ServerReceiveLog={}",logEntity);
-//		log.info("ServerReceiveLogEntity={}",logEntity);
+		if (log.isDebugEnabled()) {
+			log.debug("Saving ServerReceiveLog={}",logEntity);
+		}
 		serverReceiveLogRepository.save(logEntity);
 		return true;
 	}
@@ -42,7 +43,6 @@ public class ServerLogInterceptor implements HandlerInterceptor {
 			Exception ex) {
 		ServerSentLogEntity logEntity = mapper.mapServerSentLogEntity(response);
 		log.debug("Saving ServerSentLogEntity={}",logEntity);
-//		log.info("ServerSentLogEntity={}",logEntity);
 		if(logEntity!=null)serverSentLogRepository.save(logEntity);
 	}
 }

@@ -19,6 +19,7 @@ import th.go.dxc.infra.connector.djopadminapi.config.DjopAdminApiConfigurationPr
 import th.go.dxc.infra.connector.djopadminapi.service.CmtrApiService;
 import th.go.dxc.infra.connector.djopadminapi.service.CmtrApiServiceWebClientImpl;
 import th.go.dxc.infra.connector.djopadminapi.util.CmtrApiServiceMapper;
+import th.go.dxc.infra.datasources.log.repository.ClientReceiveLogRepository;
 import th.go.dxc.infra.datasources.log.repository.ClientSentLogRepository;
 import th.go.dxc.infra.datasources.qm.repository.ReleasedOffender2568Repository;
 import th.go.dxc.share.commons.util.ObjectMapperService;
@@ -48,14 +49,14 @@ public class StgAppConfig {
 	}
 	
 	@Bean
-	public ReleasedOffender2568Service releasedOffender2568Service(ObjectMapperService mapperService, ReleasedOffender2568ServiceJpaImplMapper mapper
+	public ReleasedOffender2568Service releasedOffender2568Service(ReleasedOffender2568ServiceJpaImplMapper mapper
 			,ReleasedOffender2568Repository repository, CmtrApiService service, MapperFacade mapperFacade) {
-		return new ReleasedOffender2568ServiceJpaImpl(mapperService, mapper, repository, service, mapperFacade);
+		return new ReleasedOffender2568ServiceJpaImpl(mapper, repository, service, mapperFacade);
 	}
 	
 	@Bean
 	public CmtrApiService cmtrApiService(WebClient.Builder webClientBuilder, CmtrApiServiceMapper mapper, DjopAdminApiConfigurationProperties properties
-			, ClientSentLogRepository clientSentLogRepository) {
-		return new CmtrApiServiceWebClientImpl(webClientBuilder, mapper, properties, clientSentLogRepository);
+			, ClientSentLogRepository clientSentLogRepository, ClientReceiveLogRepository clientReceiveLogRepository) {
+		return new CmtrApiServiceWebClientImpl(webClientBuilder, mapper, properties, clientSentLogRepository, clientReceiveLogRepository);
 	}
 }

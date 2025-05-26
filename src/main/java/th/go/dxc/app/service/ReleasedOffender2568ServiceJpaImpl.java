@@ -3,13 +3,10 @@ package th.go.dxc.app.service;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -28,22 +25,18 @@ import th.go.dxc.infra.connector.djopadminapi.service.CmtrApiService;
 import th.go.dxc.infra.datasources.qm.entity.ReleasedOffender2568Entity;
 import th.go.dxc.infra.datasources.qm.entity.ReleasedOffender2568EntityFilter;
 import th.go.dxc.infra.datasources.qm.repository.ReleasedOffender2568Repository;
-import th.go.dxc.share.commons.util.ObjectMapperService;
 
 @Slf4j
 public class ReleasedOffender2568ServiceJpaImpl implements ReleasedOffender2568Service {
-	private final ObjectMapperService mapperService;
 	private final ReleasedOffender2568Repository repository;
 	private final ReleasedOffender2568ServiceJpaImplMapper mapper;
 	private final CmtrApiService service;
 	private final MapperFacade mapperFacade;
 	
-	public ReleasedOffender2568ServiceJpaImpl(ObjectMapperService mapperService
-			, ReleasedOffender2568ServiceJpaImplMapper mapper
+	public ReleasedOffender2568ServiceJpaImpl(ReleasedOffender2568ServiceJpaImplMapper mapper
 			,ReleasedOffender2568Repository repository
 			,CmtrApiService service, MapperFacade mapperFacade) {
 		super();
-		this.mapperService = mapperService;
 		this.mapper = mapper;
 		this.repository = repository;
 		this.service = service;
@@ -56,14 +49,16 @@ public class ReleasedOffender2568ServiceJpaImpl implements ReleasedOffender2568S
 		List<ReleasedOffender2568> resultList = new ArrayList<>();
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 		
+		// ค้น คป, รท
 		ReleasedOffender2568EntityFilter entityFilter = mapper.mapEntityFilter(filter);
 		Pageable entityPageable = mapper.mapEntityPageable(pageable);
 		Page<ReleasedOffender2568Entity> entityPage = repository.findByFilterNative(entityFilter, entityPageable);
 		resultPage = mapper.mapModelPage(entityPage);
 		
+		// ค้น กพน. 2567
 		if (resultPage == null || resultPage.isEmpty()) {
 			List<JuvenileDetail> juvenileDetailList = findJuvenileDetail(filter.getCitizenCardNumber());
-			log.info("juvenileDetailList if = {}", juvenileDetailList);
+//			log.info("juvenileDetailList if = {}", juvenileDetailList);
 			
 			List<CaseDetail> caseDetailList = new ArrayList<>();
 			for (JuvenileDetail juvenileDetail : juvenileDetailList) {
@@ -72,7 +67,7 @@ public class ReleasedOffender2568ServiceJpaImpl implements ReleasedOffender2568S
 					 caseDetailList.addAll(detailList);
 				}
 			}
-			log.info("caseDetailList if = {}", caseDetailList);
+//			log.info("caseDetailList if = {}", caseDetailList);
 			
 			for (JuvenileDetail juvenileDetail : juvenileDetailList) {
 				// หาเฉพาะ CaseDetail ที่ exitFlag = "Y" และ exitDate ล่าสุดสำหรับ juvenileDetail นี้
@@ -97,11 +92,15 @@ public class ReleasedOffender2568ServiceJpaImpl implements ReleasedOffender2568S
 					resultList.add(model);
 				}
 			}
-			log.info("resultList if = {}", resultList);
+//			log.info("resultList if = {}", resultList);
 			resultPage = new PageImpl(resultList, pageable, resultList.size());
 		}
 		
-//		 log.debug("resultPage = {}", resultPage);
+		if (resultPage != null && resultPage.hasContent()) {
+			log.info("ResultPage returned with {} items", resultPage.getNumberOfElements());
+		} else {
+			log.info("ResultPage returned empty");
+		}
 		return resultPage;
 	}
 	
@@ -112,7 +111,7 @@ public class ReleasedOffender2568ServiceJpaImpl implements ReleasedOffender2568S
 		requesterDetails.setIdCardNo(idCardNo);
 		JuvenileDetailResponse[] juvenileDetailResponse = service.findJuvenileDetail(requesterDetails); //เรียก service
 		juvenileDetailList = mapperFacade.mapAsList(juvenileDetailResponse, JuvenileDetail.class);
-//		log.info("juvenileDetailList = {}", juvenileDetailList);
+//		log.info("juvenileDetailList = "+ juvenileDetailList);
 		
 		return juvenileDetailList;
 	}
