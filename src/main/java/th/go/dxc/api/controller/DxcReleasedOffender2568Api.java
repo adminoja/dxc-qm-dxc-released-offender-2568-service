@@ -5,9 +5,11 @@ import javax.validation.Valid;
 import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -63,6 +65,12 @@ public class DxcReleasedOffender2568Api {
 	public PageDto<ReleasedOffender2568> findAll(@Valid @ParameterObject ReleasedOffender2568Filter filter, @Valid @ParameterObject PageRequestDto pageableDto) {
 		Pageable pageable = mapper.mapPageable(pageableDto);
 		Page<ReleasedOffender2568> resultPage = service.findAll(filter, pageable);
+
+		if (resultPage == null || resultPage.isEmpty()) {
+			// ให้ Spring คืน status 404 และ Interceptor จะได้สถานะไปบันทึก
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No data found");
+		}
+		
 		return mapper.mapPageDto(resultPage);
 	}
 }

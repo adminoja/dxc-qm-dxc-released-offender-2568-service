@@ -1,5 +1,8 @@
 package th.go.dxc.infra.connector.djopadminapi.service;
 
+import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicReference;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -71,36 +74,105 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 		} catch (BadGatewayException e) {
 			log.error("XML mapping failed", e);
 		}
-		
+
 		String dataSetId = "djop-juvenile-offender-new";
 		String functionName = "getJuvenileDetail";
 		String paramepers = "idCardNo=" + requesterDetails.getIdCardNo();
 		logClientSent(dataSetId, functionName, paramepers, serviceUrl);
 
+		AtomicReference<HttpStatus> status = new AtomicReference<>(HttpStatus.OK);
+		AtomicReference<String> errorComment = new AtomicReference<>(null);
+		
+//		HttpStatus status = HttpStatus.OK;
+//		String comment = null;
+
 		JuvenileDetailResponse[] juvenileDetailResponse = null;
 		juvenileDetailResponse = webClient.get().uri(CMTR_API_URL_JUVENILE_DETAIL + requesterDetails.getIdCardNo())
 				.retrieve()
+//				.onStatus(HttpStatus::isError,
+//						clientResponse -> clientResponse.bodyToMono(String.class)
+//								.flatMap(errorResponseBody -> Mono.error(
+//										new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
+//				.bodyToMono(JuvenileDetailResponse[].class).doOnError(ResponseStatusException.class, error -> {
+//					log.debug("error = {}", error.getReason());
+//					logClientReceive(error.getReason(), 0, error.getStatus());
+//				}).doOnError(Exception.class, error -> {
+//					log.debug("error = {}", error.getMessage());
+//					logClientReceive(error.getMessage(), 0, HttpStatus.OK);
+//				}).onErrorResume(e -> Mono.just(new JuvenileDetailResponse[0]))
+
+//				.onStatus(HttpStatus::isError,
+//						clientResponse -> clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+////	            	status.set(HttpStatus.OK);
+////	                errorComment.set(errorBody);
+//							return Mono.error(new ResponseStatusException(clientResponse.statusCode(), errorBody));
+//						}))
+//				.bodyToMono(JuvenileDetailResponse[].class).onErrorResume(e -> {
+//					if (e instanceof ResponseStatusException) {
+//						errorComment.set(((ResponseStatusException) e).getReason());
+//						status.set(((ResponseStatusException) e).getStatus());
+//						log.warn("Error from juvenile API: {}", ((ResponseStatusException) e).getReason());
+//					} else {
+//						errorComment.set(e.getMessage());
+//						status.set(HttpStatus.OK);
+//						log.warn("Unexpected error: {}", e.getMessage());
+//					}
+//					return Mono.just(new JuvenileDetailResponse[0]);
+//				})
+
 				.onStatus(HttpStatus::isError,
 						clientResponse -> clientResponse.bodyToMono(String.class)
 								.flatMap(errorResponseBody -> Mono.error(
 										new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
-				.bodyToMono(JuvenileDetailResponse[].class).doOnError(ResponseStatusException.class, error -> {
-					log.debug("error = {}", error.getReason());
+				.bodyToMono(JuvenileDetailResponse[].class)
+				.doOnError(ResponseStatusException.class, error -> {
 					logClientReceive(error.getReason(), 0, error.getStatus());
-				}).doOnError(Exception.class, error -> {
-					log.debug("error = {}", error.getMessage());
+				})
+				.doOnError(Exception.class, error -> {
 					logClientReceive(error.getMessage(), 0, HttpStatus.OK);
-				}).onErrorResume(e -> Mono.just(new JuvenileDetailResponse[0])).block();
+				})
+////				.onErrorResume(e -> Mono.just(new JuvenileDetailResponse[0]))
+				.block();
 
-//		log.info("juvenileDetailResponse 2 = {}", Arrays.toString(juvenileDetailResponse));
+		
+//		try {
+//		    juvenileDetailResponse = webClient.get()
+//		        .uri(CMTR_API_URL_JUVENILE_DETAIL + requesterDetails.getIdCardNo())
+//		        .retrieve()
+//		        .onStatus(HttpStatus::isError, clientResponse ->
+//		            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
+//		            	status.set(clientResponse.statusCode());
+//		                errorComment.set(errorBody);
+//		                return Mono.error(new ResponseStatusException(status.get(), errorBody));
+//		            }))
+//		        .bodyToMono(JuvenileDetailResponse[].class)
+//		        .block();
+//		} catch (ResponseStatusException e) {
+////		    status = e.getStatus();
+////		    comment = e.getReason();
+//			log.error("Status = {}", e.getStatus());
+//			logClientReceive(e.getReason(), 0, e.getStatus());
+////		    juvenileDetailResponse = new JuvenileDetailResponse[0];
+//		} catch (Exception e) {
+////		    status = HttpStatus.INTERNAL_SERVER_ERROR;
+////		    comment = e.getMessage();
+//			log.error("Message = {}", e.getMessage());
+//		    logClientReceive(e.getMessage(), 0, HttpStatus.OK);
+////		    juvenileDetailResponse = new JuvenileDetailResponse[0];
+//		}
+		
+		
+		log.info("juvenileDetailResponse = {}", Arrays.toString(juvenileDetailResponse));
 
-		if (juvenileDetailResponse != null && juvenileDetailResponse.length > 0) {
+//		if (juvenileDetailResponse != null && juvenileDetailResponse.length > 0) {
 			String comment = (requestXml != null && requestXml.length() > 100 ? requestXml.substring(0, 100) + "..."
 					: requestXml);
 			Integer size = (juvenileDetailResponse != null ? juvenileDetailResponse.length : 0);
+//		String comment = (size > 0)
+//				? (requestXml != null && requestXml.length() > 100 ? requestXml.substring(0, 100) + "..." : requestXml)
+//				: errorComment.get();
 			logClientReceive(comment, size, HttpStatus.OK);
-		}
-
+//		}
 		return juvenileDetailResponse;
 	}
 
