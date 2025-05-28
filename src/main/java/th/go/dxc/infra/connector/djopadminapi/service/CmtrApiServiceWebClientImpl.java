@@ -1,7 +1,6 @@
 package th.go.dxc.infra.connector.djopadminapi.service;
 
 import java.util.Arrays;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -74,34 +73,19 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 		} catch (BadGatewayException e) {
 			log.error("XML mapping failed", e);
 		}
-
+		
 		String dataSetId = "djop-juvenile-offender-new";
 		String functionName = "getJuvenileDetail";
 		String paramepers = "idCardNo=" + requesterDetails.getIdCardNo();
 		logClientSent(dataSetId, functionName, paramepers, serviceUrl);
-
-//		AtomicReference<HttpStatus> status = new AtomicReference<>(HttpStatus.OK);
-//		AtomicReference<String> errorComment = new AtomicReference<>(null);
 		
-//		HttpStatus status = HttpStatus.OK;
-//		String comment = null;
-
 		JuvenileDetailResponse[] juvenileDetailResponse = null;
 		juvenileDetailResponse = webClient.get().uri(CMTR_API_URL_JUVENILE_DETAIL + requesterDetails.getIdCardNo())
-				.retrieve()
-				.onStatus(HttpStatus::isError,
-						clientResponse -> clientResponse.bodyToMono(String.class)
-								.flatMap(errorResponseBody -> Mono.error(
-										new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
-//				.onStatus(HttpStatus::is4xxClientError, clientResponse -> {
-//					// หาก 404 ก็โยน ResponseStatusException พร้อมข้อความ "ไม่พบข้อมูล"
-//					if (clientResponse.statusCode() == HttpStatus.NOT_FOUND) {
-//						return Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "ไม่พบข้อมูล"));
-//					}
-//					// กรณีอื่น อ่าน message ปกติ
-//					return clientResponse.bodyToMono(String.class)
-//							.flatMap(errorBody -> Mono.error(new ResponseStatusException(clientResponse.statusCode(), errorBody)));
-//				})
+			.retrieve()
+			.onStatus(HttpStatus::isError,
+				clientResponse -> clientResponse.bodyToMono(String.class)
+					.flatMap(errorResponseBody -> Mono.error(
+						new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
 				.bodyToMono(JuvenileDetailResponse[].class)
 				// Log กรณี ResponseStatusException
 				.doOnError(ResponseStatusException.class, error -> {
@@ -114,21 +98,13 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 					logClientReceive(error.getMessage(), 0, HttpStatus.OK);
 				})
 				.block();
-
-
+			
+//			log.info("juvenileDetailResponse = {}", Arrays.toString(juvenileDetailResponse));
 		
-		
-//		log.info("juvenileDetailResponse = {}", Arrays.toString(juvenileDetailResponse));
-
-//		if (juvenileDetailResponse != null && juvenileDetailResponse.length > 0) {
 			String comment = (requestXml != null && requestXml.length() > 100 ? requestXml.substring(0, 100) + "..."
-					: requestXml);
+				: requestXml);
 			Integer size = (juvenileDetailResponse != null ? juvenileDetailResponse.length : 0);
-//		String comment = (size > 0)
-//				? (requestXml != null && requestXml.length() > 100 ? requestXml.substring(0, 100) + "..." : requestXml)
-//				: errorComment.get();
 			logClientReceive(comment, size, HttpStatus.OK);
-//		}
 		return juvenileDetailResponse;
 	}
 

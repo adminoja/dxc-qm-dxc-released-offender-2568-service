@@ -81,10 +81,10 @@ public class ServerLogMapper {
 		String requestUri = request.getRequestURI();
 		serverReceiveLogEntity.setServerReceiveDataSetId(mapDataSetId(requestUri));
 		serverReceiveLogEntity.setServerReceiveDateTime(OffsetDateTime.now());
-//		serverReceiveLogEntity.setServerReceiveFunction(requestUri);
+//		serverReceiveLogEntity.setServerReceiveFunction(requestUri); // service อื่นปกติใช้อันนี้
 		serverReceiveLogEntity.setServerReceiveFunction("/api/qm/v2/djop/juvenile-offender-2567/relesed-offender2568");
 		serverReceiveLogEntity.setServerReceiveParameters(mapParameterString(parameterMap));
-//		serverReceiveLogEntity.setServerReceiveUri(requestUri);
+//		serverReceiveLogEntity.setServerReceiveUri(requestUri); // service อื่นปกติใช้อันนี้
 		serverReceiveLogEntity.setServerReceiveUri("/api/qm/v2/djop/juvenile-offender-2567/relesed-offender2568");
 		Span span = tracer.currentSpan();
 		if (span != null) {
