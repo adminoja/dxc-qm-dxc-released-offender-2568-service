@@ -80,8 +80,8 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 		String paramepers = "idCardNo=" + requesterDetails.getIdCardNo();
 		logClientSent(dataSetId, functionName, paramepers, serviceUrl);
 
-		AtomicReference<HttpStatus> status = new AtomicReference<>(HttpStatus.OK);
-		AtomicReference<String> errorComment = new AtomicReference<>(null);
+//		AtomicReference<HttpStatus> status = new AtomicReference<>(HttpStatus.OK);
+//		AtomicReference<String> errorComment = new AtomicReference<>(null);
 		
 //		HttpStatus status = HttpStatus.OK;
 //		String comment = null;
@@ -125,13 +125,16 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 								.flatMap(errorResponseBody -> Mono.error(
 										new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
 				.bodyToMono(JuvenileDetailResponse[].class)
+				// Log กรณี ResponseStatusException
 				.doOnError(ResponseStatusException.class, error -> {
+					log.debug("error = {}", error.getReason());
 					logClientReceive(error.getReason(), 0, error.getStatus());
 				})
+				// Log ทุกกรณี error อื่น
 				.doOnError(Exception.class, error -> {
+					log.debug("error = {}", error.getMessage());
 					logClientReceive(error.getMessage(), 0, HttpStatus.OK);
 				})
-////				.onErrorResume(e -> Mono.just(new JuvenileDetailResponse[0]))
 				.block();
 
 		
@@ -162,7 +165,7 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 //		}
 		
 		
-		log.info("juvenileDetailResponse = {}", Arrays.toString(juvenileDetailResponse));
+//		log.info("juvenileDetailResponse = {}", Arrays.toString(juvenileDetailResponse));
 
 //		if (juvenileDetailResponse != null && juvenileDetailResponse.length > 0) {
 			String comment = (requestXml != null && requestXml.length() > 100 ? requestXml.substring(0, 100) + "..."
@@ -200,6 +203,7 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 			if (log.isDebugEnabled()) { // ตรวจสอบว่า ระดับ log "DEBUG" ถูกเปิดใช้งานอยู่หรือไม่
 				log.debug("ClientSentLogEntity = " + entity);
 			}
+//			log.info("ClientSentLogEntity = {}",entity);
 			clientSentLogRepository.save(entity); // sava
 		} else {
 			log.warn("clientSentLogRepository not initialize skip saving logClientSent");
@@ -210,6 +214,7 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 		if (clientReceiveLogRepository != null) {
 			ClientReceiveLogEntity entity = mapper.mapClientReceiveLogEntity(comment, dataSize, status);
 			log.debug("ClientReceiveLogEntity = " + entity);
+//			log.info("ClientReceiveLogEntity = {}",entity);
 			clientReceiveLogRepository.save(entity);
 		} else {
 			log.warn("clientReceiveLogRepository not initialized skip saving logClientReceive");

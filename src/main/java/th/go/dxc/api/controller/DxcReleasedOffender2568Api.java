@@ -65,12 +65,6 @@ public class DxcReleasedOffender2568Api {
 	public PageDto<ReleasedOffender2568> findAll(@Valid @ParameterObject ReleasedOffender2568Filter filter, @Valid @ParameterObject PageRequestDto pageableDto) {
 		Pageable pageable = mapper.mapPageable(pageableDto);
 		Page<ReleasedOffender2568> resultPage = service.findAll(filter, pageable);
-
-		if (resultPage == null || resultPage.isEmpty()) {
-			// ให้ Spring คืน status 404 และ Interceptor จะได้สถานะไปบันทึก
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No data found");
-		}
-		
 		return mapper.mapPageDto(resultPage);
 	}
 }
