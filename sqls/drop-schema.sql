@@ -417,3 +417,7 @@ drop table if exists client_receive_log_entity cascade;
 drop table if exists client_sent_log_entity cascade;
 drop table if exists server_receive_log_entity cascade;
 drop table if exists server_sent_log_entity cascade;
+drop table if exists client_receive_log_entity cascade;
+drop table if exists client_sent_log_entity cascade;
+drop table if exists server_receive_log_entity cascade;
+drop table if exists server_sent_log_entity cascade;

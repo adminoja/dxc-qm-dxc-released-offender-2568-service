@@ -93,37 +93,15 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 //						clientResponse -> clientResponse.bodyToMono(String.class)
 //								.flatMap(errorResponseBody -> Mono.error(
 //										new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
-//				.bodyToMono(JuvenileDetailResponse[].class).doOnError(ResponseStatusException.class, error -> {
-//					log.debug("error = {}", error.getReason());
-//					logClientReceive(error.getReason(), 0, error.getStatus());
-//				}).doOnError(Exception.class, error -> {
-//					log.debug("error = {}", error.getMessage());
-//					logClientReceive(error.getMessage(), 0, HttpStatus.OK);
-//				}).onErrorResume(e -> Mono.just(new JuvenileDetailResponse[0]))
-
-//				.onStatus(HttpStatus::isError,
-//						clientResponse -> clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
-////	            	status.set(HttpStatus.OK);
-////	                errorComment.set(errorBody);
-//							return Mono.error(new ResponseStatusException(clientResponse.statusCode(), errorBody));
-//						}))
-//				.bodyToMono(JuvenileDetailResponse[].class).onErrorResume(e -> {
-//					if (e instanceof ResponseStatusException) {
-//						errorComment.set(((ResponseStatusException) e).getReason());
-//						status.set(((ResponseStatusException) e).getStatus());
-//						log.warn("Error from juvenile API: {}", ((ResponseStatusException) e).getReason());
-//					} else {
-//						errorComment.set(e.getMessage());
-//						status.set(HttpStatus.OK);
-//						log.warn("Unexpected error: {}", e.getMessage());
-//					}
-//					return Mono.just(new JuvenileDetailResponse[0]);
-//				})
-
-				.onStatus(HttpStatus::isError,
-						clientResponse -> clientResponse.bodyToMono(String.class)
-								.flatMap(errorResponseBody -> Mono.error(
-										new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
+				.onStatus(HttpStatus::is4xxClientError, clientResponse -> {
+					// หาก 404 ก็โยน ResponseStatusException พร้อมข้อความ "ไม่พบข้อมูล"
+					if (clientResponse.statusCode() == HttpStatus.NOT_FOUND) {
+						return Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "ไม่พบข้อมูล"));
+					}
+					// กรณีอื่น อ่าน message ปกติ
+					return clientResponse.bodyToMono(String.class)
+							.flatMap(errorBody -> Mono.error(new ResponseStatusException(clientResponse.statusCode(), errorBody)));
+				})
 				.bodyToMono(JuvenileDetailResponse[].class)
 				// Log กรณี ResponseStatusException
 				.doOnError(ResponseStatusException.class, error -> {
@@ -137,32 +115,7 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 				})
 				.block();
 
-		
-//		try {
-//		    juvenileDetailResponse = webClient.get()
-//		        .uri(CMTR_API_URL_JUVENILE_DETAIL + requesterDetails.getIdCardNo())
-//		        .retrieve()
-//		        .onStatus(HttpStatus::isError, clientResponse ->
-//		            clientResponse.bodyToMono(String.class).flatMap(errorBody -> {
-//		            	status.set(clientResponse.statusCode());
-//		                errorComment.set(errorBody);
-//		                return Mono.error(new ResponseStatusException(status.get(), errorBody));
-//		            }))
-//		        .bodyToMono(JuvenileDetailResponse[].class)
-//		        .block();
-//		} catch (ResponseStatusException e) {
-////		    status = e.getStatus();
-////		    comment = e.getReason();
-//			log.error("Status = {}", e.getStatus());
-//			logClientReceive(e.getReason(), 0, e.getStatus());
-////		    juvenileDetailResponse = new JuvenileDetailResponse[0];
-//		} catch (Exception e) {
-////		    status = HttpStatus.INTERNAL_SERVER_ERROR;
-////		    comment = e.getMessage();
-//			log.error("Message = {}", e.getMessage());
-//		    logClientReceive(e.getMessage(), 0, HttpStatus.OK);
-////		    juvenileDetailResponse = new JuvenileDetailResponse[0];
-//		}
+
 		
 		
 //		log.info("juvenileDetailResponse = {}", Arrays.toString(juvenileDetailResponse));
