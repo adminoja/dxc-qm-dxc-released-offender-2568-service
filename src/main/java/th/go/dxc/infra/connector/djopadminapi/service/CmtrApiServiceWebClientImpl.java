@@ -89,19 +89,19 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 		JuvenileDetailResponse[] juvenileDetailResponse = null;
 		juvenileDetailResponse = webClient.get().uri(CMTR_API_URL_JUVENILE_DETAIL + requesterDetails.getIdCardNo())
 				.retrieve()
-//				.onStatus(HttpStatus::isError,
-//						clientResponse -> clientResponse.bodyToMono(String.class)
-//								.flatMap(errorResponseBody -> Mono.error(
-//										new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
-				.onStatus(HttpStatus::is4xxClientError, clientResponse -> {
-					// หาก 404 ก็โยน ResponseStatusException พร้อมข้อความ "ไม่พบข้อมูล"
-					if (clientResponse.statusCode() == HttpStatus.NOT_FOUND) {
-						return Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "ไม่พบข้อมูล"));
-					}
-					// กรณีอื่น อ่าน message ปกติ
-					return clientResponse.bodyToMono(String.class)
-							.flatMap(errorBody -> Mono.error(new ResponseStatusException(clientResponse.statusCode(), errorBody)));
-				})
+				.onStatus(HttpStatus::isError,
+						clientResponse -> clientResponse.bodyToMono(String.class)
+								.flatMap(errorResponseBody -> Mono.error(
+										new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
+//				.onStatus(HttpStatus::is4xxClientError, clientResponse -> {
+//					// หาก 404 ก็โยน ResponseStatusException พร้อมข้อความ "ไม่พบข้อมูล"
+//					if (clientResponse.statusCode() == HttpStatus.NOT_FOUND) {
+//						return Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "ไม่พบข้อมูล"));
+//					}
+//					// กรณีอื่น อ่าน message ปกติ
+//					return clientResponse.bodyToMono(String.class)
+//							.flatMap(errorBody -> Mono.error(new ResponseStatusException(clientResponse.statusCode(), errorBody)));
+//				})
 				.bodyToMono(JuvenileDetailResponse[].class)
 				// Log กรณี ResponseStatusException
 				.doOnError(ResponseStatusException.class, error -> {
