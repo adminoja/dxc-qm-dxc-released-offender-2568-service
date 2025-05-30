@@ -30,7 +30,7 @@ import th.go.dxc.share.dto.ErrorDto;
 
 @Tags(value = { @Tag(name = "บริการค้นหาข้อมูล บุคคลพ้นโทษ") })
 @RestController
-@RequestMapping("/api/qm/v2/dxc/released-offender2568")
+@RequestMapping("/api/qm/v2/idb/released-offender-2568")
 public class DxcReleasedOffender2568Api {
 	private final ReleasedOffender2568Service service;
 	private final ObjectMapperService mapper;
