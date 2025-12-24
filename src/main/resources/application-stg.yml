@@ -69,10 +69,10 @@ infra.datasource.qm:
       maximum-pool-size: 3 #maximum pool size
    jpa:
       show-sql: true # Attention Required!!
-      database-platform: org.hibernate.dialect.MySQL8Dialect
+      database-platform: org.hibernate.dialect.MySQLDialect
       open-in-view: true  # have the same EntityManager until the web request is finished
       properties:
-         hibernate.dialect: org.hibernate.dialect.MySQL8Dialect
+         hibernate.dialect: org.hibernate.dialect.MySQLDialect
          # hibernate.ddl-auto: none
          # Naming Convention Properties      
          hibernate.physical_naming_strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
@@ -106,13 +106,13 @@ infra.datasource.log:
     password: DxcQmDjopJuvenileOffender2567Service!
   jpa:
     show-sql: false # for debug
-    database-platform: org.hibernate.dialect.PostgreSQL10Dialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     properties:
       # Naming Convention Properties      
-      hibernate.physical_naming_strategy: org.springframework.boot.orm.jpa.hibernate.SpringPhysicalNamingStrategy
+      hibernate.physical_naming_strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
       # DDL Auto Properties (database) 
       javax.persistence.schema-generation.database.action: none # Attention Required!!
       # Extra config
-      javax.persistence.schema-generation.scripts.action: drop-and-create # Attention Required!!
+      javax.persistence.schema-generation.scripts.action: none # Attention Required!!
       javax.persistence.schema-generation.scripts.create-target: sqls/create-schema.sql # Attention Required!!
       javax.persistence.schema-generation.scripts.drop-target: sqls/drop-schema.sql # Attention Required!!

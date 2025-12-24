@@ -1,12 +1,9 @@
 package th.go.dxc.infra.connector.djopadminapi.model.response;
 
-import java.time.LocalDateTime;
-
-import javax.persistence.Entity;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import jakarta.persistence.Entity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

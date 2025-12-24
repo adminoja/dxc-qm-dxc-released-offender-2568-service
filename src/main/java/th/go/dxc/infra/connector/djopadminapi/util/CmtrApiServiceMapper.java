@@ -13,10 +13,9 @@ import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
 
-import brave.Span;
-import brave.Tracer;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
 import lombok.extern.slf4j.Slf4j;
-import ma.glasnost.orika.MapperFacade;
 import th.go.dxc.infra.connector.djopadminapi.model.request.Arg0;
 import th.go.dxc.infra.connector.djopadminapi.model.request.GetJuvenileRequest;
 import th.go.dxc.infra.connector.djopadminapi.model.request.RequestSoapEnvelope;
@@ -26,6 +25,7 @@ import th.go.dxc.infra.datasources.log.entity.ClientSentLogEntity;
 import th.go.dxc.infra.datasources.log.entity.DxcUserDetailsEntity;
 import th.go.dxc.share.security.model.DxcUserDetails;
 import th.go.dxc.share.security.service.SecurityService;
+import th.go.dxc.share.util.mapstruct.MapperFacade;
 
 @Component
 @Slf4j
@@ -69,8 +69,8 @@ public class CmtrApiServiceMapper {
 		if (tracer != null) {
 			Span span = tracer.currentSpan();
 			if (span != null) {
-				entity.setSpanId(span.context().spanIdString());
-				entity.setTraceId(span.context().traceIdString());
+				entity.setSpanId(span.context().spanId());
+				entity.setTraceId(span.context().traceId());
 			} else {
 				log.warn("span not initialized use timestamp for spanid");
 				entity.setSpanId(Instant.now().toEpochMilli()+"");
@@ -84,7 +84,7 @@ public class CmtrApiServiceMapper {
 		if (securityService != null) {
 			DxcUserDetails userDetails = securityService.getCurrentUser();
 			if (userDetails != null) {
-				entity.setUserDetails(mapper.map(userDetails, DxcUserDetailsEntity.class));
+				entity.setUserDetails(mapper.toDxcUserDetailsEntity(userDetails));
 			}
 		}
 		return entity;
@@ -100,8 +100,8 @@ public class CmtrApiServiceMapper {
 		if (tracer != null) {
 			Span span = tracer.currentSpan();
 			if (span != null) {
-				entity.setSpanId(span.context().spanIdString());
-				entity.setTraceId(span.context().traceIdString());
+				entity.setSpanId(span.context().spanId());
+				entity.setTraceId(span.context().traceId());
 			}else
 			{
 				log.warn("span not initialized use timestamp for spanid");

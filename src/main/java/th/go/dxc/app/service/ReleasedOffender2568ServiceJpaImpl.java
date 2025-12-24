@@ -12,7 +12,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
 import lombok.extern.slf4j.Slf4j;
-import ma.glasnost.orika.MapperFacade;
 import th.go.dxc.app.model.CaseDetail;
 import th.go.dxc.app.model.JuvenileDetail;
 import th.go.dxc.app.model.ReleasedOffender2568;
@@ -25,6 +24,7 @@ import th.go.dxc.infra.connector.djopadminapi.service.CmtrApiService;
 import th.go.dxc.infra.datasources.qm.entity.ReleasedOffender2568Entity;
 import th.go.dxc.infra.datasources.qm.entity.ReleasedOffender2568EntityFilter;
 import th.go.dxc.infra.datasources.qm.repository.ReleasedOffender2568Repository;
+import th.go.dxc.share.util.mapstruct.MapperFacade;
 
 @Slf4j
 public class ReleasedOffender2568ServiceJpaImpl implements ReleasedOffender2568Service {
@@ -110,7 +110,7 @@ public class ReleasedOffender2568ServiceJpaImpl implements ReleasedOffender2568S
 		
 		requesterDetails.setIdCardNo(idCardNo);
 		JuvenileDetailResponse[] juvenileDetailResponse = service.findJuvenileDetail(requesterDetails); //เรียก service
-		juvenileDetailList = mapperFacade.mapAsList(juvenileDetailResponse, JuvenileDetail.class);
+		juvenileDetailList = mapperFacade.toJuvenileDetailListNullSafe(juvenileDetailResponse);
 //		log.info("juvenileDetailList = "+ juvenileDetailList);
 		
 		return juvenileDetailList;
@@ -122,7 +122,7 @@ public class ReleasedOffender2568ServiceJpaImpl implements ReleasedOffender2568S
 		
 		requesterDetails.setCmstJuvenileRef(cmstJuvenileRef);
 		CaseDetailResponse[] caseDetailResponse = service.findCaseDetail(requesterDetails); //เรียก service
-		caseDetailList = mapperFacade.mapAsList(caseDetailResponse, CaseDetail.class);
+		caseDetailList = mapperFacade.toCaseDetailListNullSafe(caseDetailResponse);
 //		log.info("caseDetailList = {}", caseDetailList);
 		
 		return caseDetailList;

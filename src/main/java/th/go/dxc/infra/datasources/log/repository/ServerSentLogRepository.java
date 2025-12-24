@@ -1,9 +1,9 @@
 package th.go.dxc.infra.datasources.log.repository;
 
-import org.springframework.data.repository.PagingAndSortingRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import th.go.dxc.infra.datasources.log.entity.ServerSentLogEntity;
 
-public interface ServerSentLogRepository extends PagingAndSortingRepository<ServerSentLogEntity, String> {
+public interface ServerSentLogRepository extends JpaRepository<ServerSentLogEntity, String> {
 
 }

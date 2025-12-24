@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.QueryByExampleExecutor;
 import th.go.dxc.infra.datasources.qm.entity.ReleasedOffender2568Entity;
 import th.go.dxc.infra.datasources.qm.entity.ReleasedOffender2568EntityFilter;
 
-public interface ReleasedOffender2568Repository extends PagingAndSortingRepository<ReleasedOffender2568Entity, String>, QueryByExampleExecutor<ReleasedOffender2568Entity>
+public interface ReleasedOffender2568Repository extends PagingAndSortingRepository<ReleasedOffender2568Entity, Long>, QueryByExampleExecutor<ReleasedOffender2568Entity>
 	,JpaSpecificationExecutor<ReleasedOffender2568Entity>{
 
 	@Query(nativeQuery = true,

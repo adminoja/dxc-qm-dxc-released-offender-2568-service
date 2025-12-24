@@ -7,22 +7,21 @@ import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.ContentCachingResponseWrapper;
 
-import brave.Span;
-import brave.Tracer;
-import ma.glasnost.orika.MapperFacade;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import th.go.dxc.infra.datasources.log.entity.DxcUserDetailsEntity;
 import th.go.dxc.infra.datasources.log.entity.ServerReceiveLogEntity;
 import th.go.dxc.infra.datasources.log.entity.ServerSentLogEntity;
 import th.go.dxc.share.security.model.DxcUserDetails;
 import th.go.dxc.share.security.service.SecurityService;
+import th.go.dxc.share.util.mapstruct.MapperFacade;
 
 @Component
 public class ServerLogMapper {
@@ -76,7 +75,8 @@ public class ServerLogMapper {
 	
 	public ServerReceiveLogEntity mapServerReceiveLogEntity(HttpServletRequest request) {
 		ServerReceiveLogEntity serverReceiveLogEntity = new ServerReceiveLogEntity();
-		HttpServletRequest requestWrapper = new ContentCachingRequestWrapper(request);
+		int cacheLimtit = 1024 * 1024; // 1 MB
+		HttpServletRequest requestWrapper = new ContentCachingRequestWrapper(request,cacheLimtit);
 		Map<String, String[]> parameterMap = requestWrapper.getParameterMap();
 		String requestUri = request.getRequestURI();
 		serverReceiveLogEntity.setServerReceiveDataSetId(mapDataSetId(requestUri));
@@ -88,12 +88,12 @@ public class ServerLogMapper {
 		serverReceiveLogEntity.setServerReceiveUri("/api/qm/v2/djop/juvenile-offender-2567/relesed-offender2568");
 		Span span = tracer.currentSpan();
 		if (span != null) {
-			serverReceiveLogEntity.setSpanId(span.context().spanIdString());
-			serverReceiveLogEntity.setTraceId(span.context().traceIdString());
+			serverReceiveLogEntity.setSpanId(span.context().spanId());
+			serverReceiveLogEntity.setTraceId(span.context().traceId());
 		}
 		DxcUserDetails userDetails = securityService.getCurrentUser();
 		if (userDetails != null) {
-			DxcUserDetailsEntity userDetailsEntity = mapper.map(userDetails, DxcUserDetailsEntity.class);
+			DxcUserDetailsEntity userDetailsEntity = mapper.toDxcUserDetailsEntity(userDetails);
 			serverReceiveLogEntity.setUserDetails(userDetailsEntity);
 		}
 		return serverReceiveLogEntity;
@@ -113,8 +113,8 @@ public class ServerLogMapper {
 		serverSentLogEntity.setServerSentStatus(HttpStatus.valueOf(responseWrapper.getStatus()));
 		Span span = tracer.currentSpan();
 		if (span != null) {
-			serverSentLogEntity.setSpanId(span.context().spanIdString());
-			serverSentLogEntity.setTraceId(span.context().traceIdString());
+			serverSentLogEntity.setSpanId(span.context().spanId());
+			serverSentLogEntity.setTraceId(span.context().traceId());
 		}
 		return serverSentLogEntity;
 	}

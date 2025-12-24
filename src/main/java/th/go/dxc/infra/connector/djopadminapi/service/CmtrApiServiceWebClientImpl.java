@@ -1,10 +1,9 @@
 package th.go.dxc.infra.connector.djopadminapi.service;
 
-import java.util.Arrays;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -82,7 +81,7 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 		JuvenileDetailResponse[] juvenileDetailResponse = null;
 		juvenileDetailResponse = webClient.get().uri(CMTR_API_URL_JUVENILE_DETAIL + requesterDetails.getIdCardNo())
 			.retrieve()
-			.onStatus(HttpStatus::isError,
+			.onStatus(HttpStatusCode::isError,
 				clientResponse -> clientResponse.bodyToMono(String.class)
 					.flatMap(errorResponseBody -> Mono.error(
 						new ResponseStatusException(clientResponse.statusCode(), errorResponseBody))))
@@ -90,7 +89,9 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 				// Log กรณี ResponseStatusException
 				.doOnError(ResponseStatusException.class, error -> {
 					log.debug("error = {}", error.getReason());
-					logClientReceive(error.getReason(), 0, error.getStatus());
+					HttpStatus errorStatus = (error.getStatusCode() != null ? HttpStatus.valueOf(error.getStatusCode().value())
+							: HttpStatus.INTERNAL_SERVER_ERROR);
+					logClientReceive(error.getReason(), 0,  errorStatus);
 				})
 				// Log ทุกกรณี error อื่น
 				.doOnError(Exception.class, error -> {
@@ -113,7 +114,7 @@ public class CmtrApiServiceWebClientImpl implements CmtrApiService {
 //		cmstJuvenileRef = "209614";
 		CaseDetailResponse[] caseDetailResponse = webClient.get()
 				.uri(CMTR_API_URL_CASE_DETAIL + requesterDetails.getCmstJuvenileRef()).retrieve()
-				.onStatus(HttpStatus::is4xxClientError, response -> {
+				.onStatus(HttpStatusCode::is4xxClientError, response -> {
 					if (response.statusCode() == HttpStatus.NOT_FOUND) {
 						log.warn("Case detail not found for id {}", requesterDetails.getCmstJuvenileRef());
 					}

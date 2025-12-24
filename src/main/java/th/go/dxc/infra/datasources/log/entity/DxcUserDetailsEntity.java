@@ -1,7 +1,6 @@
 package th.go.dxc.infra.datasources.log.entity;
 
-import javax.persistence.Embeddable;
-
+import jakarta.persistence.Embeddable;
 import lombok.Data;
 
 @Embeddable

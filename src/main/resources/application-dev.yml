@@ -85,11 +85,11 @@ infra.datasource.qm:
     open-in-view: true  # have the same EntityManager until the web request is finished
     properties:
       # Naming Convention Properties      
-      hibernate.physical_naming_strategy: org.springframework.boot.orm.jpa.hibernate.SpringPhysicalNamingStrategy
+      hibernate.physical_naming_strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
       # DDL Auto Properties (database) 
       javax.persistence.schema-generation.database.action: drop-and-create # Attention Required!!
       # Extra config
-      javax.persistence.schema-generation.scripts.action: drop-and-create # Attention Required!!
+      javax.persistence.schema-generation.scripts.action: none # Attention Required!!
       javax.persistence.schema-generation.scripts.create-target: sqls/create-schema.sql # Attention Required!!
       javax.persistence.schema-generation.scripts.drop-target: sqls/drop-schema.sql # Attention Required!!
 

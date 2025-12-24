@@ -1,15 +1,9 @@
 package th.go.dxc.app.util;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ma.glasnost.orika.MapperFacade;
 import th.go.dxc.app.model.ReleasedOffender2568;
 import th.go.dxc.app.model.ReleasedOffender2568Filter;
 import th.go.dxc.infra.datasources.qm.entity.ReleasedOffender2568Entity;

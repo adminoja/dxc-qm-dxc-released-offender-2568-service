@@ -1,11 +1,10 @@
 package th.go.dxc.share.security.service;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import th.go.dxc.infra.datasources.log.entity.ServerReceiveLogEntity;
 import th.go.dxc.infra.datasources.log.entity.ServerSentLogEntity;
